@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KnightQuest</title>
+  <meta name="description" content="Room-to-room directions inside Middle Georgia State University's Macon campus buildings, even between floors.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="loading-bar" id="loading-bar" hidden></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="28" height="28">
+      <span>KnightQuest</span>
+      <span class="beta">Beta</span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections" hidden>
+      <button class="tab" type="button" data-view="navigate">Navigate</button>
+      <button class="tab" type="button" data-view="schedule">Schedule</button>
+      <button class="tab" type="button" data-view="help">Help</button>
+      <button class="tab" type="button" data-view="admin" id="tab-admin" hidden>Admin</button>
+    </nav>
+    <div class="user" id="user-box" hidden>
+      <span id="user-name"></span>
+      <span class="role" id="user-role"></span>
+      <button class="link" type="button" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home page and login (diagram step 1.0) -->
+    <section class="view view-login" id="view-login" hidden>
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Middle Georgia State University · Macon campus</p>
+          <h1>Find the room, not just the building.</h1>
+          <p class="lede">KnightQuest gives you step-by-step directions inside campus buildings, from the front door
+            to the room you need, even between floors.</p>
+        </div>
+        <div class="login-card">
+          <h2>Log in</h2>
+          <p class="login-sub">Use your school username.</p>
+          <p class="login-note" id="login-note" hidden>Log in, and we'll use the room sign you just scanned to find you.</p>
+          <form id="login-form" novalidate>
+            <label for="username">School username</label>
+            <input class="input" id="username" name="username" autocomplete="username" maxlength="100"
+                   spellcheck="false" autocapitalize="off">
+            <div class="password-field" id="password-field" hidden>
+              <label for="password">Password</label>
+              <input class="input" id="password" name="password" type="password" autocomplete="current-password"
+                     maxlength="200">
+            </div>
+            <button class="primary" type="submit" id="login-submit">Log in</button>
+            <p class="form-error" id="login-error" role="alert"></p>
+          </form>
+          <div class="demo-users">
+            <span>Try a demo account:</span>
+            <button class="chip" type="button" data-user="student1">student1</button>
+            <button class="chip" type="button" data-user="faculty1">faculty1</button>
+            <button class="chip" type="button" data-user="admin1">admin1</button>
+          </div>
+          <p class="fineprint">Beta: this stands in for the school's sign-on, so most accounts need no password.</p>
+        </div>
+      </div>
+
+      <section class="landing-section" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="card-grid three">
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+            <p class="step-label">Step 1</p>
+            <h3>A Knights Tag at every room</h3>
+            <p>A small Bluetooth tag behind each room sign sends out a code that changes every minute, so it can't
+              be copied or faked.</p>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+            <p class="step-label">Step 2</p>
+            <h3>Your phone finds you</h3>
+            <p>Scan a room sign's QR code, or let your phone listen for nearby tags. KnightQuest works out your room
+              and floor.</p>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/></svg></span>
+            <p class="step-label">Step 3</p>
+            <h3>Directions to any room</h3>
+            <p>Pick where you're going and follow the steps. Stairs or elevator, the map switches floors with you.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="landing-section" aria-labelledby="features-title">
+        <h2 id="features-title">Made for getting to class</h2>
+        <ul class="card-grid four">
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 10 3-3 3 3M9 14l3 3 3-3"/></svg></span>
+            <h3>Accessible routes</h3>
+            <p>One tick and every route takes the elevator instead of the stairs.</p>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+            <h3>Your class schedule</h3>
+            <p>Add your classes once, and your next one is always a tap away from directions.</p>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+            <h3>Private by design</h3>
+            <p>KnightQuest never keeps a record of where you've been, and only you can see your schedule.</p>
+          </li>
+          <li>
+            <span class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2z"/><path d="M10 21h4"/></svg></span>
+            <h3>Always watched</h3>
+            <p>Admins see the health of every tag and get an alert as soon as one goes quiet.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="mission" aria-label="Our mission">
+        <blockquote>Navigation is a quest, so we'll be the knight that guides you.</blockquote>
+        <p>We want to take the stress out of being dropped into an unfamiliar building with little or no guidance.
+          Because you can't learn if you're lost, whether in your studies or on your campus.</p>
+      </section>
+
+      <section class="landing-section" aria-labelledby="team-title">
+        <h2 id="team-title">The team</h2>
+        <ul class="team">
+          <li><span class="avatar" aria-hidden="true">JB</span><strong>Jeremy Baugh</strong><span class="team-role">Security review and testing</span></li>
+          <li><span class="avatar" aria-hidden="true">KB</span><strong>Kendrick Bynum</strong><span class="team-role">Interface and map</span></li>
+          <li><span class="avatar" aria-hidden="true">JP</span><strong>Jonathan Patterson</strong><span class="team-role">Requirements, usability and documentation</span></li>
+          <li><span class="avatar" aria-hidden="true">CP</span><strong>Carson Pierce</strong><span class="team-role">Integration and failure testing</span></li>
+          <li><span class="avatar" aria-hidden="true">AS</span><strong>Auden Sutherland</strong><span class="team-role">Tag configuration and calibration</span></li>
+          <li><span class="avatar" aria-hidden="true">JW</span><strong>James Whipple</strong><span class="team-role">Backend and routing</span></li>
+        </ul>
+      </section>
+
+      <footer class="landing-footer">
+        <p>KnightQuest is a class project for Middle Georgia State University's Macon campus. This beta uses a
+          stand-in sign-on and a sample building.</p>
+      </footer>
+    </section>
+
+    <!-- Navigate: find room (5.0), locate (6.0), route (7.0), follow the steps (9.0) -->
+    <section class="view view-navigate" id="view-navigate" hidden>
+      <div class="panel panel-search">
+        <div class="next-class" id="next-class" hidden>
+          <span class="next-class-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          </span>
+          <div class="next-class-text">
+            <p class="next-class-when"><span class="sr-only">Next class: </span><span id="next-class-when"></span></p>
+            <p class="next-class-course" id="next-class-course"></p>
+            <p class="next-class-room" id="next-class-room"></p>
+          </div>
+          <button class="primary small" type="button" id="next-class-go">Directions</button>
+        </div>
+
+        <div class="field">
+          <label for="from-input">From</label>
+          <div class="field-row">
+            <div class="combo">
+              <input class="input" id="from-input" placeholder="Room number or name" autocomplete="off"
+                     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-list">
+              <button class="icon-btn clear" type="button" data-clear="from" aria-label="Clear starting point" hidden>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+              <ul class="suggestions" id="from-list" role="listbox" aria-label="Matching rooms" hidden></ul>
+            </div>
+            <button class="secondary locate-btn" type="button" id="locate-btn" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              Locate me
+            </button>
+          </div>
+          <p class="detail" id="from-detail" hidden></p>
+        </div>
+
+        <div class="swap-row">
+          <button class="icon-btn" type="button" id="swap-btn" aria-label="Swap start and destination" title="Swap start and destination">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="to-input">To</label>
+          <div class="combo">
+            <input class="input" id="to-input" placeholder="Room number or name" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-list">
+            <button class="icon-btn clear" type="button" data-clear="to" aria-label="Clear destination" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <ul class="suggestions" id="to-list" role="listbox" aria-label="Matching rooms" hidden></ul>
+          </div>
+        </div>
+
+        <label class="toggle"><input type="checkbox" id="accessible"> Accessible route (no stairs)</label>
+        <p class="status" id="nav-status" role="status" hidden></p>
+      </div>
+
+      <div class="map-area">
+        <div class="map-toolbar">
+          <span class="building-name" id="building-name"></span>
+          <div class="floor-switch" id="floor-switch" role="group" aria-label="Floor"></div>
+        </div>
+        <div class="map-banner" id="locate-banner" hidden>
+          <p><strong>Click or tap where you're standing.</strong> Browsers can't scan for Bluetooth tags,
+            so the server works out what a phone would hear at that spot and locates you from those signals.
+            At a room sign, you can scan its QR code with your camera instead.</p>
+          <button class="secondary small" type="button" id="locate-cancel">Cancel</button>
+        </div>
+        <div class="map-scroll">
+          <svg id="map" role="img" aria-label="Floor plan"></svg>
+        </div>
+        <ul class="legend" aria-label="Map key">
+          <li><span class="key key-you"></span>You</li>
+          <li><span class="key key-start"></span>Start</li>
+          <li><span class="key key-dest"></span>Destination</li>
+          <li><span class="key key-route"></span>Route</li>
+          <li><span class="key key-focus"></span>Current step</li>
+        </ul>
+      </div>
+
+      <div class="panel panel-results">
+        <p class="hint" id="trip-hint"></p>
+        <div class="route-options" id="route-options"></div>
+        <div class="steps-head" id="steps-head" hidden>
+          <h2>Directions</h2>
+          <div class="step-nav">
+            <button class="secondary small" type="button" id="prev-step">Back</button>
+            <button class="primary small" type="button" id="next-step">Start</button>
+          </div>
+        </div>
+        <ol class="steps" id="steps"></ol>
+        <button class="link report" type="button" id="report-route" hidden>Something wrong with these directions?</button>
+      </div>
+    </section>
+
+    <!-- Schedule: the calendar from slide 26 -->
+    <section class="view view-schedule" id="view-schedule" hidden>
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1>My schedule</h1>
+            <p class="muted">Your classes for the week. Only you can see them.</p>
+          </div>
+          <button class="primary" type="button" id="add-class">Add a class</button>
+        </div>
+        <div class="card empty-state" id="schedule-empty" hidden>
+          <span class="feature-icon big"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+          <h2>No classes yet</h2>
+          <p class="muted">Add your classes, and KnightQuest will show your next one with directions a tap away.</p>
+          <button class="primary" type="button" id="empty-add-class">Add your first class</button>
+        </div>
+        <div class="week" id="schedule-week"></div>
+      </div>
+    </section>
+
+    <!-- Help: how-to, questions, and the feedback area from slide 24 -->
+    <section class="view view-help" id="view-help" hidden>
+      <div class="page help-page">
+        <div class="page-head">
+          <div>
+            <h1>Help</h1>
+            <p class="muted">How to use KnightQuest, answers to common questions, and how to reach us.</p>
+          </div>
+          <button class="secondary" type="button" id="replay-tour">Replay the tour</button>
+        </div>
+        <div class="help-grid">
+          <section class="card" aria-labelledby="howto-title">
+            <h2 id="howto-title">How to use KnightQuest</h2>
+            <ol class="how-to">
+              <li><span class="how-num">1</span><p><strong>Find where you are.</strong> Scan the QR code on any room
+                sign with your phone's camera. You can also type the room you're in, or use Locate me.</p></li>
+              <li><span class="how-num">2</span><p><strong>Choose where you're going.</strong> Type a room number or
+                name in To, or tap a room on the map.</p></li>
+              <li><span class="how-num">3</span><p><strong>Pick a route.</strong> The fastest route comes first. Tick
+                Accessible route to take elevators instead of stairs.</p></li>
+              <li><span class="how-num">4</span><p><strong>Follow the steps.</strong> Tap Start, then Next step. The map
+                highlights each step and switches floors for you.</p></li>
+              <li><span class="how-num">5</span><p><strong>Add your classes.</strong> Add them once under Schedule.
+                Your next class then shows on the Navigate page with a Directions button.</p></li>
+            </ol>
+          </section>
+
+          <section class="card faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">Common questions</h2>
+            <details>
+              <summary>Why did a photo of a room sign stop working?</summary>
+              <p>The code in each sign changes every minute, and our server checks it. Only someone standing at the
+                sign can use it, which stops people faking where they are.</p>
+            </details>
+            <details>
+              <summary>Does KnightQuest keep track of where I go?</summary>
+              <p>No. Your location is used once to plan your route and then thrown away. We never store a history
+                of where you've been.</p>
+            </details>
+            <details>
+              <summary>What is an accessible route?</summary>
+              <p>A route that never uses stairs. It takes the elevator between floors, even when that's a little
+                longer.</p>
+            </details>
+            <details>
+              <summary>The app put me in the wrong place.</summary>
+              <p>Scan the QR code on the nearest room sign; that always gives your exact room. If it keeps
+                happening, tell us below so an admin can check the tags nearby.</p>
+            </details>
+            <details>
+              <summary>Who can see my schedule?</summary>
+              <p>Only you. Your classes are tied to your login, and not even admins can see them.</p>
+            </details>
+          </section>
+
+          <section class="card" id="contact" aria-labelledby="contact-title">
+            <h2 id="contact-title">Report a problem or ask a question</h2>
+            <p class="muted">Messages go straight to the KnightQuest admins. For your MGA account, campus Wi-Fi or
+              your device, contact <a href="https://www.mga.edu/technology/index.php" target="_blank"
+              rel="noopener noreferrer">MGA IT support</a>.</p>
+            <form id="feedback-form">
+              <label for="fb-category">Type</label>
+              <select class="input" id="fb-category">
+                <option value="wrong_directions">Wrong directions</option>
+                <option value="bug">Something isn't working</option>
+                <option value="question">Question</option>
+                <option value="suggestion">Suggestion</option>
+              </select>
+              <label for="fb-message">Message</label>
+              <textarea class="input" id="fb-message" rows="5" maxlength="2000"></textarea>
+              <button class="primary" type="submit">Send</button>
+              <p class="form-note" id="fb-result" role="status"></p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin: tag monitoring dashboard (slide 42) and feedback inbox -->
+    <section class="view view-admin" id="view-admin" hidden>
+      <div class="admin-head">
+        <div>
+          <div class="admin-title">
+            <h1>Admin</h1>
+            <nav class="segmented admin-switch" aria-label="Admin pages">
+              <button type="button" data-goto="admin">Tags and feedback</button>
+              <button type="button" data-goto="editor">Map editor</button>
+            </nav>
+          </div>
+          <p class="muted">Refreshes every 15 seconds. <span id="tags-updated"></span></p>
+        </div>
+        <button class="secondary" type="button" id="refresh-admin">Refresh now</button>
+      </div>
+      <p class="status" id="admin-status" data-tone="error" role="alert" hidden></p>
+      <div class="admin-grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>Knights Tags</h2>
+            <label class="toggle"><input type="checkbox" id="problems-only"> Problems only</label>
+          </div>
+          <div class="stats" id="tag-stats"></div>
+          <div class="table-wrap">
+            <table class="tags-table">
+              <thead>
+                <tr>
+                  <th>Tag</th><th>Location</th><th>Status</th><th>Battery</th>
+                  <th>Last seen</th><th>Signal</th><th>Access point</th><th><span class="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="tag-rows"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2>Feedback inbox</h2>
+            <div class="segmented" id="fb-filter" role="group" aria-label="Show feedback">
+              <button type="button" data-status="open" aria-pressed="true">Open</button>
+              <button type="button" data-status="resolved" aria-pressed="false">Resolved</button>
+            </div>
+          </div>
+          <ul class="feedback-list" id="feedback-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Admin: map editor. Slide 4 has each building mapped on site; the map goes in here. -->
+    <section class="view view-editor" id="view-editor" hidden>
+      <div class="editor-head">
+        <div class="admin-title">
+          <h1>Admin</h1>
+          <nav class="segmented admin-switch" aria-label="Admin pages">
+            <button type="button" data-goto="admin">Tags and feedback</button>
+            <button type="button" data-goto="editor">Map editor</button>
+          </nav>
+        </div>
+        <div class="editor-where">
+          <label class="sr-only" for="ed-building">Building</label>
+          <select class="input" id="ed-building"></select>
+          <button class="secondary small" type="button" id="ed-new-building">New building</button>
+          <div class="floor-switch" id="ed-floors" role="group" aria-label="Floor"></div>
+          <button class="secondary small" type="button" id="ed-add-floor">Add floor</button>
+        </div>
+      </div>
+      <div class="editor-toolbar">
+        <div class="editor-tools" id="editor-tools" role="group" aria-label="Tools"></div>
+        <span class="editor-cursor" id="ed-cursor" aria-hidden="true"></span>
+      </div>
+      <div class="editor-canvas">
+        <svg id="editor-map" tabindex="0" role="group" aria-label="Map editor"></svg>
+      </div>
+      <aside class="editor-panel" id="editor-panel" aria-label="Details"></aside>
+    </section>
+  </main>
+
+  <!-- Add or edit a class -->
+  <dialog class="modal" id="class-dialog" aria-labelledby="class-dialog-title">
+    <form id="class-form" novalidate>
+      <h2 id="class-dialog-title">Add a class</h2>
+
+      <label for="class-course">Course</label>
+      <input class="input" id="class-course" maxlength="40" placeholder="e.g. CHEM 1211" autocomplete="off"
+             aria-describedby="class-course-error">
+      <p class="field-error" id="class-course-error"></p>
+
+      <label for="class-title">Class name <span class="optional">(optional)</span></label>
+      <input class="input" id="class-title" maxlength="120" placeholder="e.g. Principles of Chemistry I" autocomplete="off">
+
+      <label for="class-room">Room</label>
+      <select class="input" id="class-room" aria-describedby="class-room-error"></select>
+      <p class="field-error" id="class-room-error"></p>
+
+      <fieldset class="days-field" id="class-days" aria-describedby="class-days-error">
+        <legend>Days</legend>
+        <div class="day-chips">
+          <label class="day-chip"><input type="checkbox" value="1"><span>Mon</span></label>
+          <label class="day-chip"><input type="checkbox" value="2"><span>Tue</span></label>
+          <label class="day-chip"><input type="checkbox" value="3"><span>Wed</span></label>
+          <label class="day-chip"><input type="checkbox" value="4"><span>Thu</span></label>
+          <label class="day-chip"><input type="checkbox" value="5"><span>Fri</span></label>
+          <label class="day-chip"><input type="checkbox" value="6"><span>Sat</span></label>
+          <label class="day-chip"><input type="checkbox" value="7"><span>Sun</span></label>
+        </div>
+        <p class="field-error" id="class-days-error"></p>
+      </fieldset>
+
+      <div class="time-row">
+        <div>
+          <label for="class-start">Starts</label>
+          <input class="input" type="time" id="class-start" aria-describedby="class-time-error">
+        </div>
+        <div>
+          <label for="class-end">Ends</label>
+          <input class="input" type="time" id="class-end" aria-describedby="class-time-error">
+        </div>
+      </div>
+      <p class="field-error" id="class-time-error"></p>
+
+      <p class="form-error" id="class-form-error" role="alert"></p>
+      <div class="modal-actions">
+        <button class="link danger" type="button" id="class-delete" hidden>Delete class</button>
+        <span class="spacer"></span>
+        <button class="secondary" type="button" id="class-cancel">Cancel</button>
+        <button class="primary" type="submit" id="class-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- New building (map editor) -->
+  <dialog class="modal" id="building-dialog" aria-labelledby="building-dialog-title">
+    <form id="building-form" novalidate>
+      <h2 id="building-dialog-title">New building</h2>
+
+      <label for="bd-name">Name</label>
+      <input class="input" id="bd-name" maxlength="200" placeholder="e.g. Professional Sciences Center" autocomplete="off"
+             aria-describedby="bd-name-error">
+      <p class="field-error" id="bd-name-error"></p>
+
+      <label for="bd-code">Short code</label>
+      <input class="input" id="bd-code" maxlength="20" placeholder="e.g. PSC" autocomplete="off" spellcheck="false"
+             aria-describedby="bd-code-hint bd-code-error">
+      <p class="hint-text" id="bd-code-hint">Used in tag IDs, like KT-PSC-1-R110. Letters, numbers and dashes.</p>
+      <p class="field-error" id="bd-code-error"></p>
+
+      <p class="hint-text">It starts with Floor 1. Add more floors from the editor.</p>
+      <p class="form-error" id="bd-error" role="alert"></p>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button class="secondary" type="button" id="building-cancel">Cancel</button>
+        <button class="primary" type="submit" id="building-save">Add building</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- First-time tour (slide 26's tutorials) -->
+  <dialog class="modal tour" id="tour" aria-labelledby="tour-title">
+    <div class="tour-art" id="tour-art" aria-hidden="true"></div>
+    <h2 id="tour-title"></h2>
+    <p id="tour-text"></p>
+    <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+    <p class="sr-only" id="tour-progress" aria-live="polite"></p>
+    <div class="modal-actions">
+      <button class="link" type="button" id="tour-skip">Skip</button>
+      <span class="spacer"></span>
+      <button class="secondary" type="button" id="tour-back">Back</button>
+      <button class="primary" type="button" id="tour-next">Next</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
